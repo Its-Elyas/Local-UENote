@@ -1,100 +1,62 @@
 {% extends "/application_ui/layout/base.html" %}
-
-{% block title %}Dashboard | UENote{% endblock %}
-
+{% block title %}Create New Note | UENote{% endblock %}
 {% block style %}
-    <style>
-#preview {
-    unicode-bidi: plaintext;
-}
-
-#editor {
-    unicode-bidi: plaintext;
-}
-    </style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/note-editor.css') }}">
 {% endblock %}
-
 {% block content %}
-
-<div class="container-fluid">
-
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3 class="fw-bold">Create New Note</h3>
-
-        <button type="submit"
-                form="noteForm"
-                class="btn btn-success">
-            💾 Save Note
-        </button>
+<div class="container-fluid note-workspace">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div><h3 class="fw-bold mb-1">Create New Note</h3><div class="editor-status" id="editorStatus">Draft is stored locally in this browser</div></div>
+    <div class="d-flex gap-2">
+      <a href="/project/{{ project.id if project is defined else project_id }}/notes" class="btn btn-outline-light">Cancel</a>
+      <button type="submit" form="noteForm" class="btn btn-success">💾 Save Note</button>
     </div>
-
-    <form id="noteForm" method="POST">
-
-        <input type="hidden" name="project_id" value="{{ project.id }}">
-
-        <!-- Title -->
-        <div class="mb-3">
-            <input type="text"
-                   name="title"
-                   placeholder="Note title..."
-                   class="form-control form-control-lg"
-                   required>
-        </div>
-
-        <div class="row">
-
-            <!-- LEFT: Editor -->
-            <div class="col-md-6">
-                <label class="form-label fw-bold">Markdown Editor</label>
-                <textarea id="editor"
-                          name="content"
-                          class="form-control"
-                          style="height:75vh; font-family: monospace;"
-                          placeholder="Write your markdown here..."></textarea>
+  </div>
+  
+  <div class="note-template-panel mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+      <div><strong>Start with a template</strong><div class="small text-secondary">Choose a structure instead of writing everything from scratch.</div></div>
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-template="blank">Blank note</button>
+    </div>
+    <div class="row g-2">
+      <div class="col-6 col-lg-3"><button type="button" class="template-card w-100" data-template="code"><strong>💻 Code Note</strong><small>Classes, functions and code examples</small></button></div>
+      <div class="col-6 col-lg-3"><button type="button" class="template-card w-100" data-template="learning"><strong>📘 Learning Note</strong><small>Concepts, explanations and examples</small></button></div>
+      <div class="col-6 col-lg-3"><button type="button" class="template-card w-100" data-template="command"><strong>⌨️ Command Note</strong><small>Commands, settings and parameters</small></button></div>
+      <div class="col-6 col-lg-3"><button type="button" class="template-card w-100" data-template="idea"><strong>💡 Quick Idea</strong><small>Capture a thought in seconds</small></button></div>
+    </div>
+  </div>
+  <form id="noteForm" method="POST">
+    <input type="hidden" name="project_id" value="{{ project.id }}">
+    <div class="mb-3"><input type="text" name="title" placeholder="Note title (optional — generated from the first heading)" class="form-control form-control-lg"></div>
+    <div class="row g-3">
+      <div class="col-lg-6 editor-pane" data-pane="write">
+        <div class="d-flex justify-content-between align-items-center mb-2"><label class="form-label fw-bold mb-0" for="editor">Markdown Editor</label><span class="small text-secondary">Ctrl+B Bold · Ctrl+I Italic · type / for blocks</span></div>
+        <div class="editor-shell">
+          <div class="editor-topbar">
+            <div class="note-toolbar" role="toolbar" aria-label="Markdown tools">
+              <div class="toolbar-group">
+                <button type="button" class="tool-btn" data-insert="h1" title="Heading 1">H1</button><button type="button" class="tool-btn" data-insert="h2" title="Heading 2">H2</button><button type="button" class="tool-btn" data-insert="h3" title="Heading 3">H3</button>
+              </div><span class="toolbar-divider"></span>
+              <div class="toolbar-group"><button type="button" class="tool-btn" data-insert="bold" title="Bold (Ctrl+B)"><b>B</b></button><button type="button" class="tool-btn" data-insert="italic" title="Italic (Ctrl+I)"><i>I</i></button><button type="button" class="tool-btn" data-insert="strike" title="Strikethrough"><s>S</s></button><button type="button" class="tool-btn" data-insert="inlineCode" title="Inline code">&lt;/&gt;</button></div><span class="toolbar-divider"></span>
+              <div class="toolbar-group"><button type="button" class="tool-btn" data-insert="list" title="Bullet list">☷</button><button type="button" class="tool-btn" data-insert="numbered" title="Numbered list">1.</button><button type="button" class="tool-btn" data-insert="checklist" title="Checklist">☑</button><button type="button" class="tool-btn" data-insert="quote" title="Quote">❞</button></div><span class="toolbar-divider"></span>
+              <div class="toolbar-group"><button type="button" class="tool-btn tool-accent" data-insert="code" title="Code block">{ }</button><button type="button" class="tool-btn" data-insert="table" title="Table">▦</button><button type="button" class="tool-btn" data-insert="link" title="Link">↗</button><button type="button" class="tool-btn" data-insert="image" title="Image">▧</button><button type="button" class="tool-btn" data-insert="hr" title="Divider">―</button></div><span class="toolbar-divider"></span>
+              <div class="toolbar-group"><button type="button" class="tool-btn tool-tip" data-insert="tip">✦ Tip</button><button type="button" class="tool-btn tool-warn" data-insert="warning">⚠</button><button type="button" class="tool-btn" data-insert="info">ⓘ Info</button><button type="button" class="tool-btn" data-insert="details">▸ Details</button></div>
             </div>
-
-            <!-- RIGHT: Live Preview -->
-            <div class="col-md-6">
-                <label class="form-label fw-bold">Live Preview</label>
-
-                <div id="preview"
-                     class="border rounded p-3 bg-dark text-light overflow-auto"
-                     style="height:75vh;">
-                </div>
-            </div>
-
+            <div class="editor-actions"><button type="button" class="editor-action" id="focusModeBtn">◉ Focus</button><button type="button" class="editor-action" id="fullscreenBtn">⛶ Expand</button><button type="button" class="editor-action" id="downloadMarkdownBtn">↓ .md</button></div>
+          </div>
+          <div class="editor-tabs"><button type="button" class="editor-tab active" data-editor-tab="write">✎ Write</button><button type="button" class="editor-tab" data-editor-tab="preview">◉ Preview</button><span class="editor-tab-hint">Markdown supported · type / for quick blocks</span></div>
         </div>
-
-    </form>
+        <textarea id="editor" name="content" class="form-control note-editor" placeholder="Write your markdown here..."></textarea>
+        <div class="slash-menu" id="slashMenu"></div>
+      </div>
+      <div class="col-lg-6 preview-pane" data-pane="preview"><label class="form-label fw-bold mb-2" for="preview">Live Preview</label><div id="preview" class="note-preview p-3"></div></div>
+    </div>
+    <div class="editor-footer"><div class="editor-metrics"><span id="wordCount">0 words</span><span class="metric-dot">•</span><span id="charCount">0 characters</span><span class="metric-dot">•</span><span id="readingTime">Less than a minute</span></div><div class="editor-shortcuts">Ctrl+B Bold · Ctrl+I Italic · Tab Indent · Ctrl+S Save</div></div>
+  </form>
 </div>
 {% endblock %}
-
 {% block script %}
-<!-- Marked.js & Highlight.js -->
- <script src="{{ url_for('static', filename='marked/marked.min.js') }}"></script>
- <script src="{{ url_for('static', filename='highlight/highlight.min.js') }}"></script>
-<script>
-    const editor = document.getElementById("editor");
-    const preview = document.getElementById("preview");
-
-    function updatePreview() {
-        const markdownText = editor.value;
-
-        // Convert markdown to HTML
-        const html = marked.parse(markdownText);
-
-        preview.innerHTML = html;
-
-        // Highlight code blocks
-        document.querySelectorAll("pre code").forEach((block) => {
-            hljs.highlightElement(block);
-        });
-    }
-
-    editor.addEventListener("input", updatePreview);
-
-    // Initial render
-    updatePreview();
-</script>
+<script src="{{ url_for('static', filename='marked/marked.min.js') }}"></script>
+<script src="{{ url_for('static', filename='highlight/highlight.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/note-editor.js') }}"></script>
 {% endblock %}

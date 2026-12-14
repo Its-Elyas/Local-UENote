@@ -1,96 +1,88 @@
 {% extends "/application_ui/layout/base.html" %}
-
-{% block title %}Notes | UENote{% endblock %}
-
+{% block title %}{{ note.title }} | UENote{% endblock %}
 {% block style %}
-    <style>
-#preview {
-    unicode-bidi: plaintext;
-}
-
-#editor {
-    unicode-bidi: plaintext;
-}
-    </style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/note-editor.css') }}">
 {% endblock %}
-
 {% block content %}
-
 <div class="container-fluid">
-
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3 class="fw-bold">{{ note.title }}</h3>
-
-        <div>
-            <a href="/project/{{project_id}}/notes/{{note.id}}/edit"
-               class="btn btn-sm btn-outline-warning">
-                ✏️ Edit
-            </a>
-
-            <button class="btn btn-sm btn-outline-danger"
-                    data-bs-toggle="modal"
-                    data-bs-target="#deleteNoteModal">
-                🗑 Delete
-            </button>
-        </div>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div><h3 class="fw-bold mb-1">{{ note.title }}</h3><div class="small text-secondary">Created at: {{ note.created_at }} | Project: <a href="/project/{{ project_id }}/notes" class="text-info">{{ note.project.title }}</a></div></div>
+    <div class="d-flex gap-2">
+      <a href="/project/{{ project_id }}/notes/{{ note.id }}/edit" class="btn btn-sm btn-outline-warning">✏️ Edit</a>
+      <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteNoteModal">🗑 Delete</button>
     </div>
-
-    <!-- Note Info -->
-    <div class="mb-3 small text-secondary">
-        Created at: {{ note.created_at }} |
-        Project: <a href="/project/{{ project_id }}/notes">
-            {{ note.project.title }}
-        </a>
-    </div>
-
-    <!-- Markdown Render -->
-    <pre id="noteContent" class="d-none">{{ note.content | e }}</pre>
-<div id="notePreview" class="border rounded p-3 bg-dark text-light"></div>
-
+  </div>
+  <div class="row g-3">
+    <aside class="col-lg-3" id="tocColumn" hidden><nav class="note-toc"><div class="fw-bold mb-2">On this page</div><div id="noteToc"></div></nav></aside>
+    <main class="col-lg-9" id="noteMain">
+      <pre id="noteContent" class="d-none">{{ note.content | e }}</pre>
+      <article id="notePreview" class="note-reader note-preview"></article>
+    </main>
+  </div>
 </div>
-
-<!-- Delete Modal -->
 <div class="modal fade" id="deleteNoteModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content bg-dark text-white">
-            <div class="modal-header border-0">
-                <h5 class="modal-title">Delete Note</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                Are you sure you want to delete <strong class="text-info2025">{{ note.title }}</strong>?<br>
-                <small class="text-danger">This action cannot be undone.</small>
-            </div>
-            <div class="modal-footer border-0">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <form method="POST"
-                      action="{{ url_for('delete_node',
-                                         project_id=note.project_id,
-                                         target_id=note.id) }}">
-                    <button type="submit" class="btn btn-danger">Yes, Delete</button>
-                </form>
-            </div>
-        </div>
+  <div class="modal-dialog"><div class="modal-content bg-dark text-white">
+    <div class="modal-header border-0"><h5 class="modal-title">Delete Note</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">Are you sure you want to delete <strong class="text-info">{{ note.title }}</strong>?<br><small class="text-danger">This action cannot be undone.</small></div>
+    <div class="modal-footer border-0"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+      <form method="POST" action="{{ url_for('delete_node', project_id=note.project_id, target_id=note.id) }}"><button type="submit" class="btn btn-danger">Yes, Delete</button></form>
     </div>
+  </div></div>
 </div>
-
 {% endblock %}
-
 {% block script %}
-<!-- Marked.js & Highlight.js -->
- <script src="{{ url_for('static', filename='marked/marked.min.js') }}"></script>
- <script src="{{ url_for('static', filename='highlight/highlight.min.js') }}"></script>
-
+<script src="{{ url_for('static', filename='marked/marked.min.js') }}"></script>
+<script src="{{ url_for('static', filename='highlight/highlight.min.js') }}"></script>
 <script>
-    const markdown = document.getElementById("noteContent").innerText;
-    const html = marked.parse(markdown);
-    const preview = document.getElementById("notePreview");
-    preview.innerHTML = html;
-
-    // highlight.js
-    document.querySelectorAll("pre code").forEach((block) => {
-        hljs.highlightElement(block);
+(() => {
+  const source = document.getElementById('noteContent').textContent;
+  const preview = document.getElementById('notePreview');
+  preview.innerHTML = marked.parse(source || '');
+  preview.querySelectorAll('a').forEach(a => { a.target='_blank'; a.rel='noopener noreferrer'; });
+  preview.querySelectorAll('blockquote').forEach(q => { const t=q.textContent.trim().toLowerCase(); if(t.startsWith('[!tip]')) q.classList.add('callout-tip'); else if(t.startsWith('[!warning]')) q.classList.add('callout-warning'); else if(t.startsWith('[!note]')) q.classList.add('callout-info'); });
+  preview.querySelectorAll('pre code').forEach(block => {
+    if (window.hljs) hljs.highlightElement(block);
+    const pre = block.closest('pre');
+    const copy = document.createElement('button');
+    copy.type = 'button'; copy.className = 'btn btn-sm btn-outline-info code-copy-btn'; copy.textContent = 'Copy';
+    copy.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(block.innerText); copy.textContent = 'Copied!'; }
+      catch { copy.textContent = 'Copy unavailable'; }
+      setTimeout(() => copy.textContent = 'Copy', 1300);
     });
+    pre.appendChild(copy);
+  });
+
+  const headings = [...preview.querySelectorAll('h1,h2,h3')];
+  const toc = document.getElementById('noteToc');
+  headings.forEach((heading, index) => {
+    const id = 'section-' + index;
+    heading.id = id;
+    const link = document.createElement('a');
+    link.href = '#' + id;
+    link.textContent = heading.textContent;
+    if (heading.tagName === 'H3') link.classList.add('toc-h3');
+    toc.appendChild(link);
+  });
+  if (headings.length > 1) document.getElementById('tocColumn').hidden = false;
+
+  // Each H2 can collapse its content until the next H2.
+  [...preview.querySelectorAll('h2')].forEach(heading => {
+    const toggle = document.createElement('button');
+    toggle.type = 'button'; toggle.className = 'note-section-toggle'; toggle.title = 'Collapse section'; toggle.textContent = '▼';
+    heading.appendChild(toggle);
+    const sectionNodes = [];
+    let node = heading.nextElementSibling;
+    while (node && node.tagName !== 'H2' && node.tagName !== 'H1') {
+      sectionNodes.push(node); node = node.nextElementSibling;
+    }
+    toggle.addEventListener('click', () => {
+      const collapsed = toggle.textContent === '▶';
+      sectionNodes.forEach(el => el.classList.toggle('note-collapsed', !collapsed));
+      toggle.textContent = collapsed ? '▼' : '▶';
+      toggle.title = collapsed ? 'Collapse section' : 'Expand section';
+    });
+  });
+})();
 </script>
 {% endblock %}
