@@ -1,9 +1,3 @@
-from pathlib import Path
-import zipfile, os, shutil
-
-project = Path("/mnt/data/UENote-modal-fix/Local-UENote-main")
-readme = r'''<div align="center">
-
 # 🎮 Local UENote
 
 **A local-first knowledge workspace for game developers, Unreal Engine learners, and programmers.**
@@ -19,7 +13,7 @@ Organize projects, technical notes, gameplay ideas, quests, and reusable code �
 </div>
 
 <p align="center">
-  <img src="static/readme_files/home.gif" alt="Local UENote home page preview" width="900">
+  <img src="static/readme_files/home.jpg" alt="Local UENote home page preview" width="900">
 </p>
 
 ---
@@ -59,7 +53,7 @@ Instead of keeping development notes scattered across text files, documents, and
 UENote runs locally with Flask and stores its project and note data in SQLite. It does not require a hosted backend or a cloud account.
 
 <p align="center">
-  <img src="static/readme_files/dashboard.gif" alt="Local UENote dashboard preview" width="900">
+  <img src="static/readme_files/dashboard.jpg" alt="Local UENote dashboard preview" width="900">
 </p>
 
 ## 🖼️ Screenshots
