@@ -1,152 +1,34 @@
 {% extends "/application_ui/layout/base.html" %}
-
-{% block title %}Dashboard | UENote{% endblock %}
-
-{% block content %}<!---->
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="fw-bold text-info">Dashboard</h2>
+{% block title %}Overview | UENote{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div><div class="eyebrow">YOUR DEVELOPMENT HQ</div><h1>Welcome to your <span style="color:var(--cyan)">workspace.</span></h1><p>A clear space for mechanics, systems, experiments and ideas.</p></div>
+  <a href="{{ url_for('projects') }}" class="btn-primary-glow">＋ Create a project</a>
+</section>
+<div class="stat-grid">
+  <div class="stat-card" style="--glow:rgba(100,230,224,.12)"><span class="stat-icon">▦</span><div class="stat-label">TOTAL PROJECTS</div><div class="stat-value">{{ info_dic['projects_count'] }}</div><div class="stat-foot">Your worlds and workspaces</div></div>
+  <div class="stat-card" style="--glow:rgba(124,140,255,.12)"><span class="stat-icon" style="color:var(--blue)">▤</span><div class="stat-label">TOTAL NOTES</div><div class="stat-value">{{ info_dic['notes_count'] }}</div><div class="stat-foot">Ideas captured so far</div></div>
+  <div class="stat-card" style="--glow:rgba(177,140,255,.12)"><span class="stat-icon" style="color:var(--purple)">⌘</span><div class="stat-label">CODE STUDIO</div><div class="stat-value" style="font-size:22px;margin-top:16px">READY</div><div class="stat-foot">Local syntax checks & suggestions</div></div>
 </div>
-
-<!-- ================= Stats Row ================= -->
-<div class="row mb-4">
-
-    <div class="col-md-6">
-        <div class="card p-4 text-center">
-            <h6 class="text-secondary">Total Projects</h6>
-            <h2 class="fw-bold">{{ info_dic['projects_count'] }}</h2>
-        </div>
+<div class="dashboard-grid">
+  <section class="panel">
+    <div class="panel-heading"><div><h2>Recent projects</h2><p>Jump back into what you're building.</p></div><a href="{{ url_for('projects') }}" class="text-link">All projects ↗</a></div>
+    <div class="project-list">
+      {% for project in projects[:5] %}
+      <a class="project-mini" href="/project/{{ project.id }}/notes">
+        <span class="project-glyph">⌘</span><span><strong>{{ project.title }}</strong><small>{{ project.description or 'No description added yet.' }}</small></span><span class="project-arrow">↗</span>
+      </a>
+      {% else %}
+      <div class="empty-state"><div class="empty-icon">✧</div><h3>Your first project starts here</h3><p>Create a project to organize your development notes.</p><a href="{{ url_for('projects') }}" class="btn-primary-glow">Create first project</a></div>
+      {% endfor %}
     </div>
-
-    <div class="col-md-6">
-        <div class="card p-4 text-center">
-            <h6 class="text-secondary">Total Notes</h6>
-            <h2 class="fw-bold">{{ info_dic['notes_count'] }}</h2>
-        </div>
-    </div>
+  </section>
+  <aside class="about-card">
+    <div class="eyebrow">MADE FOR CREATORS</div><h3>From first sketch to final build.</h3>
+    <p>UENote is a lightweight knowledge workspace for game developers. Keep gameplay systems, Unreal Engine discoveries, code snippets and design decisions close to your projects.</p>
+    <div class="tech-chips"><span>UNREAL ENGINE</span><span>C++</span><span>PYTHON</span><span>FLASK</span><span>MARKDOWN</span><span>SQLITE</span></div>
+    <div style="height:1px;background:var(--line);margin:22px 0 15px"></div>
+    <div class="d-flex justify-content-between align-items-center"><span class="muted" style="font-size:10px">YOUR LOCAL KNOWLEDGE BASE</span><span class="status-dot"></span></div>
+  </aside>
 </div>
-
-
-<div class="row mb-">
-    <div class="col-md-6">
-        <div class="card p-4">
-
-            <h5 class="fw-bold mb-3">About UENote</h5>
-
-            <p class="text-secondary small">
-                UENote is a lightweight documentation and project organization tool
-                built specifically for game developers. It helps structure gameplay systems,
-                technical design notes, and development ideas in a clean and focused environment.
-            </p>
-
-            <hr class="border-secondary">
-
-            <div class="row">
-
-                <div class="col-md-3 mb-3">
-                    <h6 class="fw-bold">Backend</h6>
-                    <p class="small text-secondary mb-1">
-                        Python + Flask
-                    </p>
-                    <p class="small text-secondary">
-                        ORM: Flask-SQLAlchemy
-                    </p>
-                </div>
-
-                <div class="col-md-3 mb-3">
-                    <h6 class="fw-bold">Frontend</h6>
-                    <p class="small text-secondary mb-1">
-                        Bootstrap 5
-                    </p>
-                    <p class="small text-secondary mb-1">
-                        particles js
-                    </p>
-                    <p class="small text-secondary">
-                        Jinja2 Templates
-                    </p>
-                </div>
-
-                <div class="col-md-3 mb-3">
-                    <h6 class="fw-bold">Libraries</h6>
-                    <p class="small text-secondary">
-                        Marked.js
-                    </p>
-                    <p class="small text-secondary">
-                        Highlight.js
-                    </p>
-                </div>
-
-                <div class="col-md-3 mb-3">
-                    <h6 class="fw-bold">Database</h6>
-                    <p class="small text-secondary">
-                        SQLite (Development Phase)
-                    </p>
-                </div>
-
-            </div>
-
-            <hr class="border-secondary">
-
-            <div class="d-flex justify-content-between align-items-center flex-wrap">
-
-                <div>
-                    <span class="badge bg-info text-dark me-2">
-                        Version 2.1
-                    </span>
-                    <span class="badge bg-secondary">
-                        Initial Release
-                    </span>
-                </div>
-
-                <div class="mt-2 mt-md-0">
-                    <a href="https://github.com/alyas-land/"
-                       target="_blank"
-                       class="btn btn-sm btn-dark gradient-btn">
-                        GitHub
-                    </a>
-
-                    <a href="https://www.linkedin.com/in/thealyas/"
-                       target="_blank"
-                       class="btn btn-sm btn-primary gradient-btn">
-                        LinkedIn
-                    </a>
-
-                    <a href="https://www.kick.com/thealyas/"
-                       target="_blank"
-                       class="btn btn-sm btn-success ps-3 pe-3 gradient-btn">
-                          kick  
-                    </a>
-                </div>
-
-            </div>
-
-        </div>
-    </div>
-</div>
-
-
-    
-<script>
-    const editor = document.getElementById("editor");
-    const preview = document.getElementById("preview");
-
-    function updatePreview() {
-        const markdownText = editor.value;
-
-        // Convert markdown to HTML
-        const html = marked.parse(markdownText);
-
-        preview.innerHTML = html;
-
-        // Highlight code blocks
-        document.querySelectorAll("pre code").forEach((block) => {
-            hljs.highlightElement(block);
-        });
-    }
-
-    editor.addEventListener("input", updatePreview);
-
-    // Initial render
-    updatePreview();
-</script>
-
 {% endblock %}

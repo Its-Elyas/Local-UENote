@@ -75,3 +75,10 @@ The goal of this project is to create a lightweight local workspace for game dev
 
 Currently under development.
 ```
+
+
+## Code Studio (vNext+)
+
+Create Note and Edit Note include a local Code Studio for C++, Python, JavaScript and C#. It offers lightweight completion suggestions (`Ctrl+Space`), starter templates, syntax checks and insertion of code fences into Markdown notes. Syntax checking is performed by the machine running Flask; install MinGW-w64/Clang, Node.js and the .NET 8 SDK (as needed) and ensure their executables are on `PATH`.
+
+Code Studio does not execute submitted source. C++ syntax checks are standalone and do not replace Unreal Build Tool or a build of the actual Unreal project.

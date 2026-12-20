@@ -1,64 +1,35 @@
 {% extends "/application_ui/layout/base.html" %}
-
 {% block title %}Projects | UENote{% endblock %}
-
 {% block content %}
-
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="fw-bold text-info">Projects</h2>
-
-    <!-- New Project Button -->
-    <button class="btn btn-gradient text-white" data-bs-toggle="modal" data-bs-target="#newProjectModal">
-        + New Project
-    </button>
+<section class="page-heading">
+ <div><div class="eyebrow">PROJECT LIBRARY</div><h1>Your <span style="color:var(--cyan)">projects.</span></h1><p>Each project gets its own space for notes, code and development knowledge.</p></div>
+ <button class="btn-primary-glow" data-bs-toggle="modal" data-bs-target="#newProjectModal">＋ New project</button>
+</section>
+{% if projects %}
+<div class="project-grid">
+ {% for project in projects %}
+ <article class="project-tile">
+  <div class="tile-top"><span class="tile-icon">⌘</span><span class="tile-index">PROJECT / {{ '%02d'|format(loop.index) }}</span></div>
+  <h3>{{ project.title }}</h3><p>{{ project.description or 'A dedicated workspace for your development notes.' }}</p>
+  <div class="tile-footer"><span>PERSONAL WORKSPACE</span><a class="tile-open" href="/project/{{ project.id }}/notes">Open project ↗</a></div>
+  <button type="button" class="btn btn-sm btn-link text-secondary p-0 mt-3" data-bs-toggle="modal" data-bs-target="#editProject{{ project.id }}">Edit details</button>
+  <a class="small ms-2" style="color:var(--danger)" href="/project/delete/{{ project.id }}" onclick="return confirm('Delete this project?')">Delete</a>
+ </article>
+ <div class="modal fade" id="editProject{{ project.id }}" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <form method="POST" action="/project/edit/{{ project.id }}"><div class="modal-header"><h5 class="modal-title">Edit project</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><label class="form-label">Project title</label><input class="form-control mb-3" name="new_title" value="{{ project.title }}" required><label class="form-label">Description</label><textarea class="form-control" name="new_description" rows="3">{{ project.description }}</textarea></div>
+  <div class="modal-footer"><button class="btn-primary-glow" type="submit">Save changes</button></div></form>
+ </div></div></div>
+ {% endfor %}
 </div>
-
-<!-- Projects Grid -->
-<div class="row">
-    {% for project in projects %}
-        <div class="col-md-4 mb-4">
-            {% include "/application_ui/components/project_card.html" %}
-        </div>
-    {% else %}
-        <p>No projects yet. Create your first one 🚀</p>
-    {% endfor %}
-</div>
-
-
-<!-- New Project Modal -->
-<div class="modal fade" id="newProjectModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content bg-dark text-white">
-
-            <div class="modal-header border-0">
-                <h5 class="modal-title">Create New Project</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
-
-            <form method="POST" action="/project/create">
-                {{ form.hidden_tag() }}
-                <div class="modal-body">
-
-                    <div class="mb-3">
-                        <label class="form-label">Project Title</label>
-                        {{form.title(class='form-control bg-secondary text-white')}}
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Description</label>
-                        {{form.description(class='form-control bg-secondary text-white', rows=3)}}  
-                    </div>
-                    
-                </div>
-
-                <div class="modal-footer border-0">
-                    {{ form.create(class='btn btn-gradient text-white')}}
-                    
-                </div>
-            </form>
-
-        </div>
-    </div>
-</div>
-
+{% else %}
+<div class="empty-state"><div class="empty-icon">▦</div><h3>No projects yet</h3><p>Start with a project for your game, learning path or technical experiments.</p><button class="btn-primary-glow" data-bs-toggle="modal" data-bs-target="#newProjectModal">＋ Create your first project</button></div>
+{% endif %}
+<div class="modal fade" id="newProjectModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+ <form method="POST" action="/project/create">{{ form.hidden_tag() }}
+  <div class="modal-header"><div><div class="eyebrow">NEW WORKSPACE</div><h5 class="modal-title mt-1">Create a project</h5></div><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><label class="form-label">Project name</label>{{ form.title(class='form-control mb-3', placeholder='e.g. Blue Devil') }}<label class="form-label">Description</label>{{ form.description(class='form-control', rows=3, placeholder='What are you building?') }}</div>
+  <div class="modal-footer"><button type="button" class="btn-quiet" data-bs-dismiss="modal">Cancel</button>{{ form.create(class='btn-primary-glow') }}</div>
+ </form>
+</div></div></div>
 {% endblock %}

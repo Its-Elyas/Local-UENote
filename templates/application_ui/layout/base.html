@@ -1,214 +1,49 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>{% block title %}UENote{% endblock %}</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link href="{{ url_for('static', filename='icon.ico') }}" rel="icon">
-    <link href="{{ url_for('static', filename='bootstrap-5.3.8/css/bootstrap.min.css') }}" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='highlight/styles/github-dark.min.css') }}">
-
-    <style>
-        body {
-            background-color: #0f172a;
-            color: #f8fafc;
-        }
-
-        
-
-        .sidebar {
-            min-height: 100vh;
-            background-color: #1e293b;
-        }
-
-        .sidebar a {
-            color: #cbd5e1;
-            text-decoration: none;
-            display: block;
-            padding: 10px 15px;
-            border-radius: 6px;
-        }
-
-        .sidebar a:hover {
-            background-color: #334155;
-        }
-
-        .card {
-            background-color: #1e293b;
-            border: none;
-            color: #f8fafc;
-        }
-
-        .btn-gradient {
-            background: linear-gradient(45deg, #6366f1, #22d3ee);
-            border: none;
-        }
-
-        .btn-gradient-side {
-            background: linear-gradient(45deg, #5457e6, #8a48b6);
-            border: none;
-        }
-
-        .btn-gradient:hover {
-            opacity: 0.9;
-        }
-
-    </style>
-    <!-- Background particle -->
-    <style>
-        #particles-js {
-            position: fixed;
-            width: 100%;
-            height: 100%;
-            z-index: -1;
-            pointer-events: none;
-        }
-    </style>
-    <!-- Transparent and blur sidebar -->
-    <style>
-        .sidebar {
-            background: rgba(255, 255, 255, 0.05); 
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px); 
-
-            border-right: 1px solid rgba(255, 255, 255, 0.1);
-
-            height: 100vh;
-            position: sticky;
-            top: 0;
-        }    
-        .sidebar a {
-            display: block;
-            padding: 10px 15px;
-            margin-bottom: 8px;
-            border-radius: 10px;
-            color: #cbd5f5;
-            text-decoration: none;
-                transition: all 0.3s ease;
-            }
-
-            .sidebar a:hover {
-                background: rgba(255, 255, 255, 0.08);
-                color: white;
-            }
-        .btn-gradient-side {
-            background: linear-gradient(45deg, #6366f1, #22d3ee);
-            border-radius: 10px;
-            display: block;
-            padding: 10px 15px;
-            text-decoration: none;
-        }
-        .sidebar {
-            box-shadow: 0 0 30px rgba(34, 211, 238, 0.05);
-        }
-        .deactive {
-            opacity: 0.4;
-            pointer-events: none;
-    }
-    </style>
-    <!-- Enter btn animation -->
-    <style>
-        .gradient-btn {
-            position: relative;
-            overflow: hidden;
-        }
-
-        .gradient-btn::after {
-            content: "";
-            position: absolute;
-            width: 200%;
-            height: 200%;
-            top: -50%;
-            left: -50%;
-            background: linear-gradient(
-                120deg,
-                transparent,
-                rgba(255,255,255,0.2),
-                transparent
-            );
-            transform: rotate(25deg);
-            animation: shine 3s infinite;
-        }
-
-        @keyframes shine {
-            0% { transform: translateX(-100%) rotate(25deg); }
-            100% { transform: translateX(100%) rotate(25deg); }
-        }
-    </style>
-    <!-- Fade and slide main content -->
-    <!-- <style>
-        @keyframes pageEnter {
-            from {
-                opacity: 0;
-                transform: translateY(30px) scale(0.88);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
-        }
-
-        .page-content {
-            animation: pageEnter 0.6s ease forwards;
-            animation-delay: 0.1s;
-            opacity: 0;
-        }
-    </style> -->
-    {% block style %}{% endblock %}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <title>{% block title %}UENote{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='icon.ico') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='bootstrap-5.3.8/css/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='highlight/styles/github-dark.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/uenote-ui.css') }}">
+  {% block style %}{% endblock %}
 </head>
-<body>
-<div id="particles-js"></div>
-
-<div class="container-fluid">
-    <div class="row">
-
-        <!-- Sidebar -->
-        <div class="col-md-2 sidebar p-3">
-            <h4 class="fw-bold mb-4">UENote</h4>
-            {%if current_page=='dashboard'%}
-            <a href="/dashboard" class="btn-gradient-side text-white gradient-btn">Dashboard</a>
-            {%else%}
-            <a href="/dashboard">Dashboard</a>
-            {%endif%}
-            {%if current_page=='projects'%}
-            <a href="/projects" class="btn-gradient-side text-white gradient-btn">Projects</a>
-            {%elif current_page=='notes'%}
-            <a href="/projects" class="btn-gradient-side text-white">Projects > <span class="fw-bold">Notes</span></a>
-            {%else%}
-            <a href="/projects">Projects</a>
-            {%endif%}
-            <a  class="deactive">Settings</a>
-            <a href="https://coffeete.ir/alyas" target="_blank">Donate</a>
-        </div>
-
-        <!-- Main Content -->
-        <div class="col-md-10 p-4 page-content">
-            {% block content %}{% endblock %}
-        </div>
-
+<body class="app-body">
+<div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+<div class="app-layout">
+  <aside class="app-sidebar">
+    <a class="brand-lockup" href="{{ url_for('dashboard') }}">
+      <span class="brand-mark"><i></i><i></i><i></i></span>
+      <span><strong>UE<span>NOTE</span></strong><small>DEVELOPER WORKSPACE</small></span>
+    </a>
+    <div class="sidebar-caption">WORKSPACE</div>
+    <nav class="side-nav">
+      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if current_page == 'dashboard' else '' }}"><span class="nav-icon">⌂</span><span>Overview</span><kbd>01</kbd></a>
+      <a href="{{ url_for('projects') }}" class="{{ 'active' if current_page in ['projects','notes'] else '' }}"><span class="nav-icon">▦</span><span>Projects</span><kbd>02</kbd></a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="sidebar-tip">
+        <span class="tip-orbit">✦</span>
+        <strong>Keep building.</strong>
+        <p>Every mechanic, idea and fix deserves a place.</p>
+      </div>
+      <a class="side-link" href="https://github.com/Its-Elyas/Local-UENote" target="_blank" rel="noopener"><span class="nav-icon">⌘</span>GitHub repository ↗</a>
+      <div class="sidebar-version"><span class="status-dot"></span> LOCAL WORKSPACE <span>vNext+</span></div>
     </div>
+  </aside>
+  <main class="app-main">
+    <header class="topbar">
+      <div class="topbar-context"><span class="context-pulse"></span><span>YOUR CREATIVE WORKSPACE</span><span class="crumb-divider">/</span><strong>{% if current_page == 'dashboard' %}Overview{% elif current_page == 'projects' %}Projects{% elif current_page == 'notes' %}Notes{% else %}Editor{% endif %}</strong></div>
+      <div class="topbar-actions"><span class="local-pill"><span class="status-dot"></span> Running locally</span><a class="topbar-new" href="{{ url_for('projects') }}">＋ <span>New project</span></a></div>
+    </header>
+    <div class="page-wrap">{% block content %}{% endblock %}</div>
+    <footer class="app-footer"><span>UENote <b>·</b> Built for people who build worlds.</span><span>FLASK <b>×</b> MARKDOWN <b>×</b> GAME DEV</span></footer>
+  </main>
 </div>
-
 {% block script %}{% endblock %}
-
 <script src="{{ url_for('static', filename='bootstrap-5.3.8/js/bootstrap.bundle.min.js') }}"></script>
-
-<script src="{{ url_for('static', filename='particles.js-master/particles.min.js') }}"></script>
-<script>
-    particlesJS("particles-js", {
-      particles: {
-        number: { value: 60 },
-        size: { value: 3 },
-        color: { value: "#22d3ee" },
-        line_linked: {
-          enable: true,
-          color: "#6366f1"
-        },
-        move: {
-          speed: 2
-        }
-      }
-    });
-</script>
 </body>
 </html>

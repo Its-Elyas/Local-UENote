@@ -1,134 +1,20 @@
 {% extends "/application_ui/layout/base.html" %}
-
-{% block title %}Notes | UENote{% endblock %}
-
+{% block title %}{{ project.title }} | UENote{% endblock %}
 {% block content %}
-
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <h2 class="fw-bold">Project: {{ project.title }}</h2>
-        <p class="text-secondary small mb-0">
-            Description: {{ project.description }}
-        </p>
-    </div>
-
-    <div>
-        <a href="/projects" class="btn btn-outline-light me-2">
-            ← Back
-        </a>
-
-        <a class="btn btn-gradient text-white"
-                href="/project/{{ project.id }}/notes/create">
-            + New Note
-    </a>
-    </div>
+<section class="page-heading">
+ <div><div class="eyebrow"><a href="{{ url_for('projects') }}" style="color:var(--muted)">PROJECTS</a> / YOUR LIBRARY</div><h1>{{ project.title }}</h1><p>{{ project.description or 'Your project notes, references and development log.' }}</p></div>
+ <div class="d-flex gap-2"><a href="{{ url_for('projects') }}" class="btn-quiet">← Projects</a><a class="btn-primary-glow" href="/project/{{ project.id }}/notes/create">＋ New note</a></div>
+</section>
+<div class="panel mb-3"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2"><div><div class="eyebrow">KNOWLEDGE BASE</div><div class="fw-bold mt-1" style="font-size:14px">Notes in this project</div></div><span class="local-pill">{{ notes|length if notes else 0 }} NOTES</span></div></div>
+{% if notes %}
+<div class="notes-list">
+ {% for note in notes %}
+ <article class="note-row"><span class="note-file">▤</span><div class="note-row-main"><strong>{{ note.title }}</strong><small>Added {{ note.created_at }}</small></div>
+ <div class="note-actions"><a class="btn-quiet" href="/project/{{ project.id }}/notes/{{ note.id }}/view">Read ↗</a><a class="btn-quiet" href="/project/{{ project.id }}/notes/{{ note.id }}/edit">Edit</a><button class="btn-quiet btn-danger-soft" data-bs-toggle="modal" data-bs-target="#deleteNoteModal{{ note.id }}">Delete</button></div></article>
+ <div class="modal fade" id="deleteNoteModal{{ note.id }}" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">Delete note?</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body">Are you sure you want to delete <strong>{{ note.title }}</strong>?<p class="small mt-2 mb-0" style="color:var(--danger)">This action cannot be undone.</p></div><div class="modal-footer"><button class="btn-quiet" data-bs-dismiss="modal">Cancel</button><form method="POST" action="{{ url_for('delete_node', project_id=project.id, target_id=note.id) }}"><button class="btn btn-danger" type="submit">Delete note</button></form></div></div></div></div>
+ {% endfor %}
 </div>
-
-<div class="card p-3">
-    <table class="table table-dark table-hover align-middle mb-0">
-
-        <thead>
-            <tr>
-                <th>Title</th>
-                <th style="width:150px;">Created</th>
-                <th style="width:200px;">Actions</th>
-            </tr>
-        </thead>
-
-        <tbody>
-            {% if notes != none %}
-            {% for note in notes %}
-            <tr>
-                <td>{{ note.title }}</td>
-                <td class="small text-secondary">
-                    {{ note.created_at}}
-                </td>
-
-                <td>
-                    <a href="/project/{{project.id}}/notes/{{note.id}}/view"
-                       class="btn btn-sm btn-outline-info">
-                        View
-                    </a>
-
-                    <a  href="/project/{{project.id}}/notes/{{note.id}}/edit"
-                        class="btn btn-sm btn-outline-warning">
-                        Edit
-                    </a>
-
-                    <button class="btn btn-sm btn-outline-danger"
-                        data-bs-toggle="modal"
-                        data-bs-target="#deleteNoteModal{{ note.id }}">
-                        Delete
-                    </button>
-                </td>
-            </tr>
-
-            <!-- Delete modal -->
-            <div class="modal fade" id="deleteNoteModal{{ note.id }}" tabindex="-1">
-                <div class="modal-dialog">
-                    <div class="modal-content bg-dark text-white">
-                    
-                        <div class="modal-header border-0">
-                            <h5 class="modal-title">
-                                Delete Note
-                            </h5>
-                            <button type="button"
-                                    class="btn-close btn-close-white"
-                                    data-bs-dismiss="modal">
-                            </button>
-                        </div>
-                    
-                        <div class="modal-body">
-                            Are you sure you want to delete
-                            <strong class="text-info">{{ note.title }}</strong> ?
-                            <br>
-                            <small class="text-danger">
-                                This action cannot be undone.
-                            </small>
-                        </div>
-                    
-                        <div class="modal-footer border-0">
-                        
-                            <button type="button"
-                                    class="btn btn-secondary"
-                                    data-bs-dismiss="modal">
-                                Cancel
-                            </button>
-                        
-                            <form method="POST"
-                                  action="{{ url_for('delete_node',
-                                                     project_id=project.id,
-                                                     target_id=note.id) }}">
-                        
-                                <button type="submit"
-                                        class="btn btn-danger">
-                                    Yes, Delete
-                                </button>
-                            </form>
-                        
-                        </div>
-                    
-                    </div>
-                </div>
-            </div>
-            {% endfor %}
-            {% else %}
-            <tr>
-                <td colspan="3" class="text-center text-secondary">
-                    No notes yet. Create your first one 🚀
-                </td>
-            </tr>
-            {% endif %}
-
-
-            
-            
-        </tbody>
-
-    </table>
-</div>
-
-
-
-
+{% else %}
+<div class="empty-state"><div class="empty-icon">▤</div><h3>This project is still a blank page.</h3><p>Capture your first mechanic, code example, bug fix or design idea.</p><a class="btn-primary-glow" href="/project/{{ project.id }}/notes/create">＋ Write the first note</a></div>
+{% endif %}
 {% endblock %}

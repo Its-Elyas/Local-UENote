@@ -1,9 +1,12 @@
-from flask import Flask
+from flask import Flask, jsonify, request
+import ipaddress
 from extensions import db
+from code_tools import check_source
 import os
 import sys
 
 app = Flask(__name__)
+app.config['MAX_CONTENT_LENGTH'] = 256 * 1024
 
 databse_path = os.path.dirname(os.path.abspath(sys.argv[0]))
 
@@ -32,6 +35,18 @@ app.add_url_rule('/project/<int:project_id>/notes/create', view_func=user_panel.
 app.add_url_rule('/project/<int:project_id>/notes/<int:target_id>/delete', view_func=user_panel.delete_node, endpoint='delete_node', methods=['GET' , 'POST'])
 app.add_url_rule('/project/<int:project_id>/notes/<int:note_id>/view', view_func=user_panel.view_note, endpoint='view_note', methods=['GET' , 'POST'])
 app.add_url_rule('/project/<int:project_id>/notes/<int:note_id>/edit', view_func=user_panel.edit_note, endpoint='edit_note', methods=['GET' , 'POST'])
+
+@app.post('/api/code/check')
+def code_check():
+    # Code checks are intended for a locally hosted UENote instance only.
+    try:
+        if not ipaddress.ip_address(request.remote_addr or '').is_loopback:
+            return jsonify({'ok': False, 'output': 'Code Studio is available only from the local machine.', 'returncode': -1}), 403
+    except ValueError:
+        return jsonify({'ok': False, 'output': 'Could not verify a local client address.', 'returncode': -1}), 403
+    payload = request.get_json(silent=True) or {}
+    result = check_source(payload.get('language', ''), payload.get('code', ''))
+    return jsonify(result), (200 if result.get('returncode') != -1 else 400)
 
 
 
